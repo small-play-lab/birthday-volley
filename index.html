@@ -37,6 +37,7 @@ button:disabled{opacity:.55;cursor:default}
 #list{list-style:none;padding:4px;width:min(100%,460px);max-height:58vh;overflow:auto;display:grid;gap:16px;touch-action:pan-y}
 #list li{background:#fff;box-shadow:inset 0 0 0 3px var(--ink);padding:12px 16px;text-align:left;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
 #list b{display:block;font-weight:400;font-size:16px;color:#b8364e}
+#list small{display:block;font-size:15px;color:#5d4d6b;margin-top:4px}
 #tools{margin:4px;position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:16px;z-index:3}
 #tools button{font-size:15px;padding:0 14px;height:44px}
 #pad{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:none;justify-content:space-between;pointer-events:none}
@@ -75,7 +76,7 @@ button:disabled{opacity:.55;cursor:default}
   <section id="wall" class="panel" hidden>
     <h2>祝福牆</h2>
     <ul id="list"></ul>
-    <button class="big main" id="closeWall">返回</button>
+    <div class="row"><button class="big main" id="closeWall">返回</button><button class="big" id="write2">留下祝福</button></div>
   </section>
 </div>
 <script>
@@ -85,10 +86,13 @@ const CONFIG={
   rival:'東翰',
   message:'願望殺球已送達！\n新的一歲，想要的都接得到。',
   winScore:5,
+  ballSpeed:.75,   // 球速：1 是原本的速度，數字越小越慢
   wishURL:'https://script.google.com/macros/s/AKfycbxKHmHmI6X4KGkQW_HGfbxNkbs2CcMBaE3GU7Gv8OzAoQxhL5iCgBRNRNQsygwyHtRchw/exec'   // 祝福試算表的網址
 };
 /* ========================= */
 const BIKA={"stand": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADFklEQVR4nO1aTWgUMRRO4oB/oCgryy5Y7MGDB7EgevEkXfSi2HMpFEG8+AMie1AoIj30UKSgloJ4EWrPFUVQunjyogjryUMPKxV2WVwU60E9aCWjCZlsJplk8maHMh8MM5m89/K+fe9lZpJFqECBAgUKFChQoEBKYOQJo8fObej6G2+feBsrCbAvMqf3dbSyLz5XMiWJ0xAykTGRhCSIXUi5ElIRhCJHfJA6dKBk1FXJUFum2nQFTkOKOfvhYy+RDSZfm/wTnu/d/gIWOexCypaQiCu39kbaUOSwCykdofrcTKQ9e+1GLLG195/C89CR/eH5zOWt3sgRWwUbUnH34vDs/i9vNUd8zYA6AmIfSz1oBGkNrHbXreQOlncJ5Hb21ZwvYNdoMUcfLM1bDXhx/BInyMDI+ZxIAldFW0KynjipQKQnSSKU5AGcFr7HIC5KfDIYPopqE3fDwwhJ1ma2zIwYQ+3EJIKQHTixPIPYKvhMIch0DNIoryxeBZHNPGL1uRn04803frhCtAEVNQJhtD21HB6DBLERpg/V7cd380MFSmjP2ZP8WgXRhvz2n+uIfX36Cg0axPZTxfQLV6fHlNcqiLZcPlq9z4rMobjCtyE0kIitdte1nyUuDup0TOOBR4ytC9LPGtHRuAjKZET9XD6gH38/HGnXE8qVkN968kKsvvySExgZvR7pG7mwhJoPx/vuyVh5/Yhfz46dQhAgaJOCpDXQbNyJjZAcLVk2t8Sa/x1N4rCNrA9gXadqQYfWmA5y3ZmIyDXma0U40HWGA0gLmHEzH8Pzyg4rB8R9Mz5mFrNiQxgoXKVtveN9nS1Rp1TorLX77lV+R7MAYispSKNcGapG2u2JqT6ZjZsLqLo4Hb3ZgnsweyEm11NcGvbVnfSsy82OJkII9baVrGrrPC6jbrvF26Wf/94+oHY0sYsSJScTK1eHI46b2pQY5B408UHKBdQG1DYtRfFK5TNaWUQN2yqoHBHXDOV1fF0fBVSdBbYKsiMqokxG15f7vxz1pNQUZztTPyQI2qTAaQ3I6WZK1axS8S+TFngFScvNMAAAAABJRU5ErkJggg==", "jump": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADTElEQVR4nO1ZTWgUMRROwoB/oCAryy64uAcRD+KCVJQeZ9CLUM+ysAjSiz8gZQ8KIuLBQyniH4XeKrXnCkVosUdRFEFPHjxUKmwpLoJ6UC+uZLoZMulk8jMvs0uZD5YhyXt575v38pLJIlSgQIECBQoUKFAgIzACgj8y1ksbX3n3HMyWDjAUmbMH1lNll75VciWJsxBSkVGRdEkQ25CyJZRE0BU5AkHq6KGSUjdJhs6lWpu2wFlIMWc/felqzcHkg9a/8PnozndnkcM2pEwJ8bh6e3+s7YoctiGVRqh9/16sPXn9hpTY2sev4bN2/GD4PHdlBxg5YqpgQkrWJ8Pi479ga45AVcA0AvwYSz3X8LJO8Hnjp5Hc4fJejtyeLWsOCtg2WszRmfknRgbHL1yOCDIwcpCFxLNVNCUk6vFFxUV6Eh0hnQ04K6BtEBulqBjUT6Cg+TD8KSHImlTL3IgxBKMt5EJ24MSGGcRUATKFXKajl0X55dw1J7LOIuaPjPWoI+Ibpe3fb39EP1vwcyTZoLazHq08GSne0OKDKe0JxQppEimeJNULmqhnu1F7JsJ0U1Wti6f1mnKeXSf3xeZ0AYK2KXBSp5iOdHOlmDx/BrSasWi1F5Y3O1bfx1I6y3kRywZCcq9m4470iTHYEhTTLyLGbeZZD8HERFh0wGZ9qEhBwUsbHD99Cs28fiO9F6SfNbyjsgiKZHj9JJuIHEG5b9DthWW01D/3Pft1LD4m0RHlSqjrNFpaqRi+QU00Ls1r9UHYAlljYtEQi4oNVIVp4PvYh5UpaYTEaImyLkF0Bfk3yr6tmKM6Douy/PcZdLRSi0e4jxhcvzGHG/5ELFImUaIXPFA3wl7aICPH2rQaqtbXi8puIwc2Iwf/35mnEhANBaOt8MRNTybrax2lAZkMnYPNhRzAM1XgHanUqrGxTvPWFvnezWlUnburnGuovqAb/oRWGopy7i/zkF25p2nY3VnSXlt0rFytR22q6+oPP7C7e4aLuIw2OqtRmxKJt1GuIBDRsoHrqBG0TUEGEa08ooZNFURH+CsE2R1+mszQ7WO+5E2LjlK52GG4H/HSn+7w7WM+l5K803nsT7mXexnY8Sup36VdbKs4CGdN8B9MTJYclsvRfQAAAABJRU5ErkJggg==", "win": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADnklEQVR4nO2aTWgTQRSAZ8YF/1BRIiEJFitK8SAWpF56kga8WOrJgxSCIF60gkgOCkWkBw8iQqMI3gq1h54qilBp8ORFEfQkRbFSSUJpULQH9dLI2zrr7HR2d37TIPvBkt3Mm8l8fbOzO7tFKCUlJSUlJSUlxRCMLDHQN9SKK6++fmztt2TAtmRO7m3Exs4u59oqiU2EkmSSJF0KYh0pXSGRoCs5YkPq8P5MYl1RDLSVdG7GUTsz0oKN3wewiRTt7PvPTak2aHyxtOp/Vm5+NcpcjRGhFKYrWDpjvBR0EDYQkpUCIJZKASM39ljJnAisIxUnU757K3R8+8q10DGVARbfffE/u47u8z9PXdqsnLkakzWaLeVzDFCRivouiqf3fitnrvBXhpVKFFOZAeME2DJ6XtmkwEkBnmmjH5Z+KMUdyu5k5LaHhqZNsG62aEcfTt1X+sELZy8GghQqZzpLWsmYqhBfj51UXAxPIhMkcwE2xfZvEJ1KKjNdQPcxVBwe9zftNiTuOIzEKGxHE2P7S8g2NYGQ8TkGQnOTl4N9gB53AkS1Ah1CrATs60jpDscCd91ych2TRSS+lum1tdnsMtwzyrdXmK5gGIoiKWUx+Av/fPU9ON56fBfSAdoYHJ9YJwuiKmu9QoSU8eQRRX10xt+iEEkB8J2txSdRCYaLKmSJbiJAaPfgiWCfR2YWtbGEIcgB3568iC2Pm2hszaxEdanCr6948mOnhfvtxtOpROWipmtZoZWP88H+joM9yCYkrhDu4OOWJUnZSwJk6EaRvZNxkjH6XBCmZlYuKoNsDFyr2LsWETZmRc+k8qOVI6HjsmRcBjWFcvDdgdV5hPqGWqZyRLVCeeY5mns54W88veenEr/L/JJ/qmWChzYA0R/FNsS0gbfVO5EZ4rMFsc0tGSdLGKtiVIqX042FTH4iPW4njyo0rvD4jXa4d+BqKFNRIpA1l0PSiyukcjIzH+VZbptWR2wPTy8pgB0W/s3pwpugrLHp38u8KBqL9ch2i/2lFmQNpGy/TvJMKue68qHj+vDoupjW9QcoPzkW2YYLKWMxOJ9khiEfRx+0ddwbTYSQP22rnFvncBYt1RdCF2qXYp5qBeiMaCHIdzyb7+aOUVshqhVAis+WDtCG7Zd9zlfQnQDZiGy1I2tYtYKoI+zyg18oxpUBriYQT7UC3xGRKI2JK+v4fzlqckOTncaTyl1C0H8KNm2AH25JQ7VdQ/EPR3bKgdv6d9EAAAAASUVORK5CYII=", "sad": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADEUlEQVR4nO1azYsTMRRP4oCfKEiltOCiBw8exL3oP7BFL4Kel4II4sUPFOlBQUQ87KGIsCqCeBHWPSuIoGyPXhSxnjx4qKzYslgE9aAiupKxGZJ0Jpl8vNmh5Adlmsl7yfv1fSSbLEIBAQEBAQEBAQGOwMgTZg4cXVX1d1499jZXHmBfZA7vGChln32uFUoSuxDSkdGRhCSIbUjZEkojCEWO+CC1d1dFq5smQ8fS5aYtsAspZuy7D8NcYzD5xvG/8fPWtS9gnsM2pEwJ8Th7dbvQhiKHbUipCLVuzgnt9oVLmcSW336Mn1P7d8bPI2fWeyNHTBVMSGW9y8KT27+85RzxVQFVBPg+FnrQiFwHeL/yzUhuT3UrR27zWM75Arb1FjP03uIdowlPzZ5OCDIwcj4LSWSraEpI1uOLCkR4kjxCeRZgV/ieg9goyYWi0ZzX6sgyJtWy8OLRGBm7tHBOK0tlTOTXjFijOW9sIJO30QUPxdYohFwMY7qQ4UhsFc+/2YLKDGIiTH/hHy+/xp+535+sJ2Vj0A+U1wiaUEQmwnRR1f3CcllPy8WNB7cJY5Zyr8gjrdoVUQG97RV95UWWt9Zsr9geGWRLECr8chcPuoNX/VliY6BKRzcfuMfYuSANVd7QLA/KZHh9KEQuyg+/7xParZxyFWR+CAROrPXoeUJgeuai0Dd9chF178+OvZOx9OJB8r197BCCAEETCuI6QLdzI9NDsrdk2dIS644MzWOwiawPYFVn2iJNc0wFOe90ROQc83UiHKk64wmkA8ysysfwtLbJyAD+3iyZs4iq2OEmik9pe6+TvsE60ag0DJb7Y+9qf8QogLhKilyUa1N1od1vXhmTWb18F9UXrosve3ALsxdicj5lheFY3klrXWluNBFCaLihYpRbJ3AVrfR7Sbvy8//uA+pGE9soUXIysWp9t2C4rk2JQd5BEx+kbEDHgLqmpQhbKp/eKsJr2FQhzRD+TEN1mJN2xg+VZ5GpgmxIGlEmo+or/b8cDaXQ5Kudrh8SBE0osOsAcrjpQrWoUPwHX1GAoJGbuWIAAAAASUVORK5CYII="}; // 由 make_sprite.py 產生的角色圖
+const ASSIST={net:true,reach:14,push:130,back:90}; // 幫玩家：殺球自動過網、接球範圍加大、回球往前帶
+const FOE={speed:230,err:90,smash:.3}; // 東翰的強度：跑速、失誤幅度、殺球機率
 const $=s=>document.querySelector(s),cv=$('#stage'),main=cv.getContext('2d');let c=main;
 const W=960,H=540,G=468,NX=480,NT=300,NW=10,BR=38,PR=50,INK='#43354f';
 let mode='title',two=false,losses=0,time=0,shake=0,freeze=0,banner='',serve=0,lit=true,bits=[],trail=[],paused=false;
@@ -109,13 +113,19 @@ function ball(g,x,y,r,a){
   g.save();g.translate(x,y);g.rotate(a);
   g.fillStyle='#fff';g.beginPath();g.arc(0,0,r,0,7);g.fill();
   g.save();g.beginPath();g.arc(0,0,r-4,0,7);g.clip();
-  { // 排球：三組弧形球片，每組兩條縫線
-    const arm=k=>{g.moveTo(0,0);g.quadraticCurveTo(r*.62,-r*.5+k*.3,r*1.1,r*.1+k)};
-    ['#ffffff','#f7c948','#6fa8c9'].forEach((q,n)=>{g.save();g.rotate(n*Math.PI*2/3);g.fillStyle=q;g.beginPath();arm(0);
-      g.lineTo(r*1.1,r*1.5);g.lineTo(-r*.7,r*1.5);g.lineTo(-r*.636,r*.903);g.quadraticCurveTo(r*.123,r*.787,0,0);g.fill();g.restore()});
-    g.strokeStyle=INK;g.lineCap='round';
-    for(let n=0;n<3;n++){g.save();g.rotate(n*Math.PI*2/3);g.lineWidth=r*.085;g.beginPath();arm(0);g.stroke();
-      g.lineWidth=r*.06;g.beginPath();g.moveTo(r*.2,r*.16);g.quadraticCurveTo(r*.6,r*.02,r*.95,r*.5);g.moveTo(r*.1,r*.42);g.quadraticCurveTo(r*.42,r*.4,r*.56,r*.9);g.stroke();g.restore()}
+  { // 笑臉排球：中間一片黃色弧形球片放表情，上下是藍白球片
+    const P2=(f,...p)=>{g[f](...p.map(v=>v*r))},BL='#6fa8c9',WH='#ffffff';
+    const top=()=>{P2('moveTo',-1.1,-.5);P2('quadraticCurveTo',0,-.02,1.1,-.42)},bot=()=>{P2('moveTo',-1.1,.4);P2('quadraticCurveTo',0,.92,1.1,.46)};
+    const u1=()=>P2('quadraticCurveTo',-.42,-.72,-.02,-1.1),u2=()=>P2('quadraticCurveTo',.42,-.62,.86,-.8);
+    g.fillStyle=BL;g.fillRect(-r,-r,2*r,r);g.fillStyle=WH;g.fillRect(-r,0,2*r,r);
+    g.fillStyle=WH;g.beginPath();P2('moveTo',-.42,-.2);u1();P2('lineTo',.9,-1.1);P2('lineTo',.86,-.8);P2('quadraticCurveTo',.42,-.62,.36,-.2);g.fill();
+    g.fillStyle=BL;g.beginPath();P2('moveTo',.1,.6);P2('quadraticCurveTo',.34,.8,.2,1.1);P2('lineTo',1.1,1.1);P2('lineTo',1.1,.4);g.fill();
+    g.fillStyle='#f7c948';g.beginPath();top();P2('lineTo',1.1,.46);P2('quadraticCurveTo',0,.92,-1.1,.4);g.fill();
+    g.strokeStyle=INK;g.lineCap='round';g.lineWidth=r*.085;g.beginPath();top();bot();P2('moveTo',-.42,-.27);u1();P2('moveTo',.36,-.24);u2();P2('moveTo',.1,.66);P2('quadraticCurveTo',.34,.8,.2,1.1);g.stroke();
+    // 表情：圓眼睛、開口笑、腮紅
+    g.fillStyle=INK;for(const x of[-.36,.36]){g.beginPath();g.ellipse(x*r,.1*r,r*.085,r*.12,0,0,7);g.fill()}
+    g.beginPath();g.arc(0,.17*r,r*.17,0,Math.PI);g.closePath();g.fill();g.fillStyle='#e5566d';g.fillRect(-r*.07,.23*r,r*.14,r*.07);
+    g.fillStyle='#f6a3ae';for(const x of[-.6,.6]){g.beginPath();g.ellipse(x*r,.3*r,r*.13,r*.085,0,0,7);g.fill()}
   }
   g.restore();g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(0,0,r,0,7);g.stroke();g.restore();
 }
@@ -139,16 +149,18 @@ function ai(p,lv){ // p.d 是進攻方向
   return i;
 }
 let rally=0;
-function think(){rally++;for(const p of P){const lv=Math.min(losses,4);p.err=(Math.random()-.5)*(34+lv*14+rally*7);p.plan=Math.random()<.6-lv*.11}}
+function think(){rally++;for(const p of P){const lv=Math.min(losses,4);p.err=(Math.random()-.5)*(p.d<0?FOE.err+lv*14+rally*8:34+rally*7);p.plan=Math.random()<(p.d<0?FOE.smash-lv*.05:.6)}}
 function hit(p,i){
   const cy=p.y-48,dx=B.x-p.x,dy=B.y-cy,d=Math.hypot(dx,dy)||1,air=p.y<G-18,smash=p.sm>0&&air;
-  if(p.cool>0||d>BR+PR+(smash?16:0))return;
+  if(p.cool>0||d>BR+PR+(smash?16:0)+(p.d>0?ASSIST.reach:0))return;
   const nx=dx/d,ny=dy/d;p.cool=.16;p.sq=1;
   B.x=p.x+nx*(BR+PR+1);B.y=cy+ny*(BR+PR+1);
-  if(smash){const wish=p.meter>=3;B.vx=p.d*(wish?1080:800);B.vy=wish?230:170;B.fire=wish?1:.35;p.sm=0;
+  if(smash){const wish=p.meter>=3;B.vx=p.d*(wish?960:740);B.vy=wish?230:170;B.fire=wish?1:.35;p.sm=0;
+    if(p.d>0&&ASSIST.net&&B.x<NX){const t=(NX+NW+BR-B.x)/B.vx;B.vy=Math.min(B.vy,(NT-BR-10-B.y-450*t*t)/t)}
+
     if(wish){p.meter=0;shake=.35;say('願望殺球！',.7);beep(300,.4,'sawtooth',.13,1400)}else{shake=.12;beep(620,.16,'square',.09,180)}
     puff(B.x,B.y,wish?22:9,['#f7c948','#e5566d','#fff']);
-  }else{B.vx=nx*390+p.vx*.32;B.vy=-Math.max(660,730+ny*-20);B.fire=0;p.meter=Math.min(3,p.meter+1);beep(p.d>0?440:370,.11,'triangle',.18,660)}
+  }else{B.vx=nx*390+p.vx*.32;if(p.d>0)B.vx=Math.max(B.vx,-ASSIST.back)+ASSIST.push;B.vy=-Math.max(660,730+ny*-20);B.fire=0;p.meter=Math.min(3,p.meter+1);beep(p.d>0?440:370,.11,'triangle',.18,660)}
   think();
 }
 function move(p,i,sp,dt){
@@ -163,8 +175,8 @@ function newServe(){const p=P[serve];P.forEach((q,n)=>{q.x=n?750:210;q.y=G;q.vy=
 function step(dt,A){
   if(freeze>0){freeze-=dt;if(freeze<=0&&mode==='point')newServe(),mode='play';return}
   if(mode!=='play')return;
-  move(P[0],A?A[0]:input(0),385,dt);move(P[1],A?A[1]:two?input(1):ai(P[1]),two?385:335-Math.min(losses,4)*32,dt);
-  B.vy+=900*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.a+=B.vx*dt/110;
+  move(P[0],A?A[0]:input(0),385,dt);move(P[1],A?A[1]:two?input(1):ai(P[1]),two?385:FOE.speed-Math.min(losses,4)*18,dt);
+  const bt=dt*CONFIG.ballSpeed;B.vy+=900*bt;B.x+=B.vx*bt;B.y+=B.vy*bt;B.a+=B.vx*bt/110;
   if(rebound(B)&&Math.abs(B.vx)>150)beep(190,.07,'sine',.12);
   hit(P[0]);hit(P[1]);
   if(B.y>G-BR){B.y=G-BR;const w=B.x<NX?1:0;P[w].score++;P[w].mood=1;P[1-w].mood=-1;serve=w;shake=.2;puff(B.x,G,14,['#fff','#e9c08c']);
@@ -177,6 +189,7 @@ function puff(x,y,n,cols){for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.
 /* 流程 */
 function start(t){wake();two=t;P=[mk(210,1),mk(750,-1)];serve=0;bits=[];sayT=0;mode='play';lit=true;paused=false;$('#title').hidden=$('#end').hidden=true;$('#pause').hidden=false;$('#pause').textContent='暫停';$('#pad').classList.add('live');keys={};newServe();document.activeElement.blur()}
 function finish(w){
+  if(!two)result=P[0].score+':'+P[1].score;
   mode='over';$('#pause').hidden=true;$('#pad').classList.remove('live');sayT=0;
   setTimeout(()=>{ if(mode!=='over')return;$('#end').hidden=false;$('#msg').hidden=true;$('#write').hidden=!w;$('#end .openwall').hidden=true;
     if(w&&!two){losses++;mode='lose';$('#act').textContent='再挑戰一次';beep(392,.5,'triangle',.14,196)}
@@ -197,7 +210,9 @@ document.addEventListener('visibilitychange',()=>document.hidden&&setPause(true)
 $('#how').innerHTML=`你是 ${CONFIG.name}，對手是 ${CONFIG.rival}<br>先拿 ${CONFIG.winScore} 分就能吹蠟燭<br>跳起來按「殺球」<br>集滿三顆星，殺球會變強`;
 
 /* 祝福留言 */
-const DEMO=!CONFIG.wishURL;let wishes=[],loaded=false,slide=0;
+const DEMO=!CONFIG.wishURL;let wishes=[],loaded=false,slide=0,result='';
+// 比分文字：沒比賽（或格式不對）就回傳空白
+function scoreText(s){const m=/^(\d{1,2}):(\d{1,2})$/.exec(s||'');return m?`${m[1]}：${m[2]} ${+m[1]>+m[2]?'贏了':'輸給'}${CONFIG.rival}`:''}
 const localWishes=()=>{try{return JSON.parse(localStorage.getItem('bv-wishes'))||[]}catch(e){return[]}};
 async function call(opt={}){const a=new AbortController(),t=setTimeout(()=>a.abort(),15000);
   try{const q=await fetch(CONFIG.wishURL,{...opt,signal:a.signal}),d=await q.json();if(!d.ok)throw Error(d.error);return d}finally{clearTimeout(t)}}
@@ -206,16 +221,16 @@ loadWishes().catch(()=>{});
 function showWishes(){clearInterval(slide);loadWishes().catch(()=>{});let n=-1;
   const next=()=>{if(mode!=='cake'||lit){clearInterval(slide);return}const w=wishes[n];$('#msg').textContent=w?`${w.text}\n${w.name} 敬上`:CONFIG.message;n=n+1<wishes.length?n+1:-1};
   next();slide=setInterval(next,4000)}
-function li(t,name){const e=document.createElement('li');if(name){const b=document.createElement('b');b.textContent=name;e.append(b)}e.append(t);return e}
-function paint(fail){const l=$('#list');l.replaceChildren(...(wishes.length?[...wishes].reverse().map(w=>li(w.text,w.name)):[li(fail?'祝福暫時讀不到，請確認網路後再打開一次。':loaded?'還沒有祝福。玩一場，留下第一則吧！':'讀取中…')]))}
+function li(t,name,score){const e=document.createElement('li');if(name){const b=document.createElement('b');b.textContent=name;e.append(b)}e.append(t);const st=scoreText(score);if(st){const m=document.createElement('small');m.textContent=st;e.append(m)}return e}
+function paint(fail){const l=$('#list');l.replaceChildren(...(wishes.length?[...wishes].reverse().map(w=>li(w.text,w.name,w.score)):[li(fail?'祝福暫時讀不到，請確認網路後再打開一次。':loaded?'還沒有祝福。玩一場，留下第一則吧！':'讀取中…')]))}
 document.querySelectorAll('.openwall').forEach(b=>b.onclick=()=>{$('#wall').hidden=false;$('#tools').hidden=true;paint();loadWishes().then(()=>paint(),()=>paint(true))});
 $('#closeWall').onclick=()=>{$('#wall').hidden=true;$('#tools').hidden=false};
 $('#formTitle').textContent='寫祝福給 '+CONFIG.name;
 let sent=false;
-$('#write').onclick=()=>{sent=false;$('#form').hidden=false;$('#tools').hidden=true;$('#send').hidden=false;$('#cancel').textContent='返回';$('#note').textContent=DEMO?'試玩模式：祝福只會存在這支裝置':''};
+$('#write').onclick=$('#write2').onclick=()=>{sent=false;$('#wall').hidden=true;$('#form').hidden=false;$('#tools').hidden=true;$('#send').hidden=false;$('#cancel').textContent='返回';$('#note').textContent=DEMO?'試玩模式：祝福只會存在這支裝置':''};
 $('#cancel').onclick=()=>{$('#form').hidden=true;$('#tools').hidden=false;document.activeElement.blur()};
 $('#form').onsubmit=async e=>{e.preventDefault();if(sent||$('#send').disabled)return;
-  const w={name:$('#wn').value.replace(/\s+/g,' ').trim(),text:$('#wt').value.replace(/\s+/g,' ').trim()};
+  const w={name:$('#wn').value.replace(/\s+/g,' ').trim(),text:$('#wt').value.replace(/\s+/g,' ').trim(),score:result};
   if(!w.name||!w.text){$('#note').textContent='名字和祝福都要寫喔';return}
   $('#send').disabled=true;$('#note').textContent='送出中…';
   try{if(DEMO)localStorage.setItem('bv-wishes',JSON.stringify([...localWishes(),w]));else await call({method:'POST',body:JSON.stringify(w)});
@@ -241,15 +256,20 @@ function text(s,x,y,z,col='#fff',al='center'){c.font=`${z}px Cubic11,"PingFang T
 function star(x,y,r,col){shape(col,()=>{c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath()},2.5)}
 function flame(x,y,s){const w=Math.sin(time*9+x)*3;shape('#f59a3c',()=>{c.beginPath();c.moveTo(x+w,y-34*s);c.quadraticCurveTo(x+19*s,y-8*s,x,y);c.quadraticCurveTo(x-19*s,y-8*s,x+w,y-34*s)},2.5);shape('#ffe58a',el(x,y-8*s,5*s,7*s),0)}
 let ox=0,oy=0,ex=0,ey=0,eb=H;
+// 5×7 像素字母（每列一個數字，二進位代表亮的格子）
+const GLYPH={H:[17,17,17,31,17,17,17],A:[14,17,17,31,17,17,17],P:[30,17,17,30,16,16,16],Y:[17,17,10,4,4,4,4],B:[30,17,17,30,17,17,30],I:[31,4,4,4,4,4,31],R:[30,17,17,30,20,18,17],T:[31,4,4,4,4,4,4],D:[30,17,17,17,17,17,30],'*':[4,4,31,14,14,27,17],'+':[0,10,31,31,14,4,0]};
 function scene(){
   c.fillStyle='#bfe0dc';c.fillRect(-ex,-ey,W+2*ex,ey+eb);
   c.fillStyle='#fff3d6';c.beginPath();c.arc(700,215,92,0,7);c.fill();
-  c.fillStyle='#e9f5f0';for(const[x,y,s]of[[130,185,1],[430,130,.7],[850,140,.9]]){const o=Math.sin(time*.2+x)*12;c.beginPath();c.roundRect(x-70*s+o,y,140*s,26*s,13*s);c.roundRect(x-35*s+o,y-20*s,90*s,30*s,15*s);c.fill()}
+  c.fillStyle='#e9f5f0';for(const[x,y,s]of[[130,235,1],[420,205,.7],[850,220,.9]]){const o=Math.sin(time*.2+x)*12;c.beginPath();c.roundRect(x-70*s+o,y,140*s,26*s,13*s);c.roundRect(x-35*s+o,y-20*s,90*s,30*s,15*s);c.fill()}
   c.fillStyle='#9ccab4';c.beginPath();c.moveTo(-ex,G);c.lineTo(-ex,390);c.quadraticCurveTo(-ex/2,380,0,350);c.quadraticCurveTo(170,250,360,370);c.quadraticCurveTo(560,290,720,360);c.quadraticCurveTo(860,300,W,350);c.quadraticCurveTo(W+ex/2,380,W+ex,390);c.lineTo(W+ex,G);c.fill();
   c.fillStyle='#7fb69a';c.beginPath();c.moveTo(-ex,G);c.lineTo(-ex,425);c.quadraticCurveTo(240,370,480,425);c.quadraticCurveTo(720,375,W,420);c.lineTo(W+ex,425);c.lineTo(W+ex,G);c.fill();
-  // 三角旗
-  const cols=['#e5566d','#fff8ea','#f7c948','#fff8ea'];c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(-ex,60-ex*.19);c.lineTo(0,60);c.quadraticCurveTo(480,150,W,60);c.lineTo(W+ex,60-ex*.19);c.stroke();
-  for(let i=0;i<16;i++){const t=(i+.5)/16,x=W*t,y=60+180*t*(1-t);shape(cols[i%4],()=>{c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y);c.lineTo(x+Math.sin(time*2+i)*3,y+28);c.closePath()},2.5)}
+  // 生日彩旗：左邊三面圖案旗，接著 HAPPY BIRTHDAY，中間留空給蛋糕上的球
+  const ry=x=>96+68*(x/W)*(1-x/W);c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.moveTo(-ex,96-ex*.07);c.lineTo(0,96);for(let x=0;x<=W;x+=24)c.lineTo(x,ry(x));c.lineTo(W+ex,96-ex*.07);c.stroke();
+  const cols=[['#e5566d','#fff8ea'],['#fff8ea','#43354f'],['#f7c948','#43354f'],['#6fa8c9','#fff8ea']];
+  [...'*+*HAPPY BIRTHDAY'].forEach((ch,i)=>{if(ch===' ')return;const x=i<8?65+i*50:545+(i-9)*50,y=Math.round(ry(x)/2)*2,[bgc,fg]=cols[i%4],w=Math.round(Math.sin(time*2+i)*1.5)*2;
+    shape(bgc,()=>{c.beginPath();c.moveTo(x-21,y);c.lineTo(x+21,y);c.lineTo(x+21+w/2,y+36);c.lineTo(x+w,y+48);c.lineTo(x-21+w/2,y+36);c.closePath()},3);
+    c.fillStyle=fg;GLYPH[ch].forEach((row,j)=>{for(let k=0;k<5;k++)if(row>>(4-k)&1)c.fillRect(x-x%2-10+k*4,y+6+j*4,4,4)})});
   // 木桌
   c.fillStyle='#e9c08c';c.fillRect(-ex,G,W+2*ex,eb-G);c.fillStyle='#d8a86f';for(let i=0;i<7;i++)c.fillRect((i*173+40)%W,G+22+(i%3)*16,90,3);
   c.fillStyle=INK;c.fillRect(-ex,G,W+2*ex,3);
@@ -258,23 +278,24 @@ function candle(){
   c.save();c.beginPath();c.roundRect(NX-NW,NT,NW*2,G-NT,[8,8,0,0]);c.fillStyle='#fff8ea';c.fill();c.save();c.clip();c.strokeStyle='#e5566d';c.lineWidth=9;for(let y=NT-10;y<G+30;y+=28){c.beginPath();c.moveTo(NX-14,y+14);c.lineTo(NX+14,y-6);c.stroke()}c.restore();
   c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.roundRect(NX-NW,NT,NW*2,G-NT,[8,8,0,0]);c.stroke();c.beginPath();c.moveTo(NX,NT);c.lineTo(NX,NT-9);c.stroke();c.restore();flame(NX,NT-7,.85);
 }
-function swan(p){ // 白天鵝，面向左邊
+function swan(p){ // 白天鵝，面向左邊：細長脖子、小頭、收窄的身體
   const up=p.fly||p.mood>0,sad=p.mood<0;c.save();c.translate(p.x,p.y);c.lineCap=c.lineJoin='round';
-  for(const x of[2,20])shape('#f59a3c',()=>{c.beginPath();c.moveTo(x,-10);c.lineTo(x+4,-10);c.lineTo(x+5,-1);c.lineTo(x-9,-1);c.closePath()},2.5);
-  shape('#fff',()=>{c.beginPath();c.moveTo(-32,-36);c.bezierCurveTo(-36,-4,8,-6,24,-8);c.bezierCurveTo(44,-12,52,-34,58,-54);c.bezierCurveTo(44,-48,36,-50,22,-54);c.bezierCurveTo(0,-62,-28,-58,-32,-36);c.closePath()},3.5);
-  const neck=()=>{c.beginPath();c.moveTo(-18,-32);if(sad)c.bezierCurveTo(-34,-58,-24,-86,-38,-66);else c.bezierCurveTo(-46,-54,-2,-72,-22,-92);c.stroke()};
-  c.strokeStyle=INK;c.lineWidth=23;neck();c.strokeStyle='#fff';c.lineWidth=16;neck();
-  shape('#fff',el(-10,-32,15,14),0);
-  const hx=sad?-38:-24,hy=sad?-64:-93;
-  shape('#f59a3c',()=>{c.beginPath();c.moveTo(hx-9,hy-6);c.lineTo(hx-31,hy+5);c.lineTo(hx-9,hy+9);c.closePath()},3);
-  shape('#fff',el(hx,hy,14,13),3.5);shape(INK,el(hx-12,hy+1,4,6),0);
-  c.strokeStyle=c.fillStyle=INK;c.lineWidth=3.5;
-  c.beginPath();if(p.mood>0)c.arc(hx-1,hy-1,4.5,Math.PI,0);else if(sad){c.moveTo(hx-5,hy-5);c.lineTo(hx+4,hy-1);c.moveTo(hx-5,hy+3);c.lineTo(hx+4,hy-1)}else{c.rect(hx-3,hy-4,4,5);c.fill();c.beginPath();c.moveTo(hx-8,hy-9);c.lineTo(hx+3,hy-7)}c.stroke();
-  shape('#f6a3ae',el(hx+6,hy+6,4,3),0);
+  for(const x of[6,22]){c.fillStyle=INK;c.fillRect(x-2,-20,8,18);c.fillRect(x-8,-8,14,8);c.fillStyle='#f59a3c';c.fillRect(x,-20,4,18);c.fillRect(x-6,-6,10,4)}
+  const body=()=>{c.beginPath();c.moveTo(-28,-40);c.bezierCurveTo(-31,-15,6,-15,22,-17);c.bezierCurveTo(40,-20,50,-36,60,-54);c.bezierCurveTo(46,-46,34,-47,20,-49);c.bezierCurveTo(2,-53,-22,-54,-28,-40);c.closePath()};shape(INK,body,7);
+  const hx=sad?-38:-24,hy=sad?-66:-96;
+  const neck=()=>{c.beginPath();c.moveTo(-17,-36);if(sad)c.bezierCurveTo(-30,-58,-22,-86,-37,-67);else c.bezierCurveTo(-44,-60,-4,-76,-22,-95);c.stroke()};
+  // 先畫頭和脖子的外框，再一起填白，中間就不會有線
+  c.strokeStyle=INK;c.lineWidth=17;neck();shape(INK,el(hx,hy,13,12),0);
+  shape('#f59a3c',()=>{c.beginPath();c.moveTo(hx-7,hy-4);c.lineTo(hx-28,hy+5);c.lineTo(hx-7,hy+7);c.closePath()},3);
+  c.strokeStyle='#fff';c.lineWidth=10;neck();shape('#fff',el(hx,hy,9.5,8.5),0);shape('#fff',body,0);
+  shape(INK,el(hx-10,hy+1,3,4.5),0);
+  c.strokeStyle=c.fillStyle=INK;c.lineWidth=3;
+  c.beginPath();if(p.mood>0)c.arc(hx-1,hy,3.5,Math.PI,0);else if(sad){c.moveTo(hx-4,hy-4);c.lineTo(hx+3,hy-1);c.lineTo(hx-4,hy+2)}else{c.rect(hx-4,hy-2,4,4);c.fill();c.beginPath()}c.stroke();
+  shape('#f6a3ae',el(hx+5,hy+5,3,2.5),0);
   // 翅膀：平常收著，跳起或得分時張開
-  if(up)shape('#fff',()=>{c.beginPath();c.moveTo(-6,-34);c.bezierCurveTo(-2,-66,20,-88,50,-96);c.lineTo(44,-80);c.lineTo(56,-78);c.lineTo(44,-63);c.lineTo(54,-58);c.bezierCurveTo(40,-34,14,-24,-6,-34);c.closePath()},3.5);
-  else shape('#fff',()=>{c.beginPath();c.moveTo(-8,-40);c.bezierCurveTo(6,-52,30,-46,48,-42);c.lineTo(36,-32);c.lineTo(40,-27);c.lineTo(26,-23);c.bezierCurveTo(8,-14,-10,-22,-8,-40);c.closePath()},3);
-  c.strokeStyle='#cfd8e3';c.lineWidth=4;c.beginPath();if(up){c.moveTo(8,-42);c.lineTo(32,-70);c.moveTo(18,-38);c.lineTo(38,-56)}else{c.moveTo(4,-32);c.lineTo(28,-35);c.moveTo(8,-25);c.lineTo(22,-27)}c.stroke();
+  if(up)shape('#fff',()=>{c.beginPath();c.moveTo(0,-34);c.bezierCurveTo(2,-64,20,-86,46,-98);c.lineTo(42,-84);c.lineTo(52,-81);c.lineTo(42,-68);c.lineTo(50,-62);c.bezierCurveTo(38,-38,18,-25,0,-34);c.closePath()},3);
+  else shape('#fff',()=>{c.beginPath();c.moveTo(-2,-37);c.bezierCurveTo(8,-46,30,-43,50,-42);c.lineTo(39,-35);c.lineTo(43,-30);c.lineTo(28,-26);c.bezierCurveTo(12,-21,-5,-25,-2,-37);c.closePath()},3);
+  c.strokeStyle='#cfd8e3';c.lineWidth=3.5;c.beginPath();if(up){c.moveTo(12,-44);c.lineTo(32,-72);c.moveTo(20,-40);c.lineTo(38,-58)}else{c.moveTo(8,-34);c.lineTo(32,-36);c.moveTo(12,-29);c.lineTo(26,-31)}c.stroke();
   c.restore();
 }
 function cake(){
