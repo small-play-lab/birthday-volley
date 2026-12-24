@@ -38,6 +38,12 @@ button:disabled{opacity:.55;cursor:default}
 #list li{background:#fff;box-shadow:inset 0 0 0 3px var(--ink);padding:12px 16px;text-align:left;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
 #list b{display:block;font-weight:400;font-size:16px;color:#b8364e}
 #list small{display:block;font-size:15px;color:#5d4d6b;margin-top:4px}
+#pickTitle{font-size:20px;font-weight:400}
+#rivals{margin-bottom:20px}
+#rivals button{display:flex;flex-direction:column;align-items:center;gap:4px;width:140px;padding:10px 8px;position:relative}
+#rivals canvas{width:128px;height:116px;image-rendering:pixelated}
+#rivals b{display:block;font-weight:400;font-size:20px}#rivals small{font-size:14px}
+#rivals [aria-pressed=true]{background:#ffe58a;box-shadow:0 -6px var(--berry),0 6px var(--berry),-6px 0 var(--berry),6px 0 var(--berry)}
 #tools{margin:4px;position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:16px;z-index:3}
 #tools button{font-size:15px;padding:0 14px;height:44px}
 #pad{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:none;justify-content:space-between;pointer-events:none}
@@ -46,7 +52,8 @@ button:disabled{opacity:.55;cursor:default}
 #pad button.on{background:var(--berry);color:#fff}
 #pad.live{display:flex}
 @media(orientation:portrait){#pad{bottom:max(60px,env(safe-area-inset-bottom))}}
-@media(max-height:430px){.panel{gap:9px;padding:8px}#title h1{font-size:36px}#title p{font-size:15px;line-height:1.5}.big{font-size:17px;padding:6px 22px;min-height:44px}#msg{font-size:15px;padding:5px 18px;white-space:normal}#end .row{gap:18px}#form{gap:6px}#form h2,#wall h2{font-size:22px}#form textarea{height:3.6em}#form label{width:min(100%,560px);line-height:1.5}}
+@media(max-height:430px){.panel{gap:9px;padding:8px}#title h1{font-size:36px}#title p{font-size:15px;line-height:1.5}#pickTitle{font-size:16px}#rivals{margin-bottom:14px}#rivals button{flex-direction:row;width:180px;padding:4px 8px}#rivals canvas{width:88px;height:80px}#rivals b{font-size:18px}.big{font-size:17px;padding:6px 22px;min-height:44px}#msg{font-size:15px;padding:5px 18px;white-space:normal}#end .row{gap:18px}#form{gap:6px}#form h2,#wall h2{font-size:22px}#form textarea{height:3.6em}#form label{width:min(100%,560px);line-height:1.5}}
+@media(max-width:374px){#title{padding:12px;gap:12px}#title p{font-size:14px}#title h1{font-size:34px}#rivals{flex-wrap:nowrap}#rivals button{width:128px}#rivals canvas{width:96px;height:87px}#title .big{padding:10px 18px}}
 </style>
 </head>
 <body>
@@ -60,6 +67,8 @@ button:disabled{opacity:.55;cursor:default}
   <section id="title" class="panel">
     <h1>生日排球盃</h1>
     <p id="how"></p>
+    <h2 id="pickTitle">選擇對手</h2>
+    <div class="row" id="rivals"></div>
     <div class="row"><button class="big main" id="one">開始比賽</button><button class="big openwall">祝福牆</button></div>
   </section>
   <section id="end" class="panel" hidden>
@@ -83,7 +92,6 @@ button:disabled{opacity:.55;cursor:default}
 /* ===== 想改文字改這裡 ===== */
 const CONFIG={
   name:'比卡丘',
-  rival:'東翰',
   message:'願望殺球已送達！\n新的一歲，想要的都接得到。',
   winScore:5,
   ballSpeed:.75,   // 球速：1 是原本的速度，數字越小越慢
@@ -92,7 +100,12 @@ const CONFIG={
 /* ========================= */
 const BIKA={"stand": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADFklEQVR4nO1aTWgUMRRO4oB/oCgryy5Y7MGDB7EgevEkXfSi2HMpFEG8+AMie1AoIj30UKSgloJ4EWrPFUVQunjyogjryUMPKxV2WVwU60E9aCWjCZlsJplk8maHMh8MM5m89/K+fe9lZpJFqECBAgUKFChQoEBKYOQJo8fObej6G2+feBsrCbAvMqf3dbSyLz5XMiWJ0xAykTGRhCSIXUi5ElIRhCJHfJA6dKBk1FXJUFum2nQFTkOKOfvhYy+RDSZfm/wTnu/d/gIWOexCypaQiCu39kbaUOSwCykdofrcTKQ9e+1GLLG195/C89CR/eH5zOWt3sgRWwUbUnH34vDs/i9vNUd8zYA6AmIfSz1oBGkNrHbXreQOlncJ5Hb21ZwvYNdoMUcfLM1bDXhx/BInyMDI+ZxIAldFW0KynjipQKQnSSKU5AGcFr7HIC5KfDIYPopqE3fDwwhJ1ma2zIwYQ+3EJIKQHTixPIPYKvhMIch0DNIoryxeBZHNPGL1uRn04803frhCtAEVNQJhtD21HB6DBLERpg/V7cd380MFSmjP2ZP8WgXRhvz2n+uIfX36Cg0axPZTxfQLV6fHlNcqiLZcPlq9z4rMobjCtyE0kIitdte1nyUuDup0TOOBR4ytC9LPGtHRuAjKZET9XD6gH38/HGnXE8qVkN968kKsvvySExgZvR7pG7mwhJoPx/vuyVh5/Yhfz46dQhAgaJOCpDXQbNyJjZAcLVk2t8Sa/x1N4rCNrA9gXadqQYfWmA5y3ZmIyDXma0U40HWGA0gLmHEzH8Pzyg4rB8R9Mz5mFrNiQxgoXKVtveN9nS1Rp1TorLX77lV+R7MAYispSKNcGapG2u2JqT6ZjZsLqLo4Hb3ZgnsweyEm11NcGvbVnfSsy82OJkII9baVrGrrPC6jbrvF26Wf/94+oHY0sYsSJScTK1eHI46b2pQY5B408UHKBdQG1DYtRfFK5TNaWUQN2yqoHBHXDOV1fF0fBVSdBbYKsiMqokxG15f7vxz1pNQUZztTPyQI2qTAaQ3I6WZK1axS8S+TFngFScvNMAAAAABJRU5ErkJggg==", "jump": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADTElEQVR4nO1ZTWgUMRROwoB/oCAryy64uAcRD+KCVJQeZ9CLUM+ysAjSiz8gZQ8KIuLBQyniH4XeKrXnCkVosUdRFEFPHjxUKmwpLoJ6UC+uZLoZMulk8jMvs0uZD5YhyXt575v38pLJIlSgQIECBQoUKFAgIzACgj8y1ksbX3n3HMyWDjAUmbMH1lNll75VciWJsxBSkVGRdEkQ25CyJZRE0BU5AkHq6KGSUjdJhs6lWpu2wFlIMWc/felqzcHkg9a/8PnozndnkcM2pEwJ8bh6e3+s7YoctiGVRqh9/16sPXn9hpTY2sev4bN2/GD4PHdlBxg5YqpgQkrWJ8Pi479ga45AVcA0AvwYSz3X8LJO8Hnjp5Hc4fJejtyeLWsOCtg2WszRmfknRgbHL1yOCDIwcpCFxLNVNCUk6vFFxUV6Eh0hnQ04K6BtEBulqBjUT6Cg+TD8KSHImlTL3IgxBKMt5EJ24MSGGcRUATKFXKajl0X55dw1J7LOIuaPjPWoI+Ibpe3fb39EP1vwcyTZoLazHq08GSne0OKDKe0JxQppEimeJNULmqhnu1F7JsJ0U1Wti6f1mnKeXSf3xeZ0AYK2KXBSp5iOdHOlmDx/BrSasWi1F5Y3O1bfx1I6y3kRywZCcq9m4470iTHYEhTTLyLGbeZZD8HERFh0wGZ9qEhBwUsbHD99Cs28fiO9F6SfNbyjsgiKZHj9JJuIHEG5b9DthWW01D/3Pft1LD4m0RHlSqjrNFpaqRi+QU00Ls1r9UHYAlljYtEQi4oNVIVp4PvYh5UpaYTEaImyLkF0Bfk3yr6tmKM6Douy/PcZdLRSi0e4jxhcvzGHG/5ELFImUaIXPFA3wl7aICPH2rQaqtbXi8puIwc2Iwf/35mnEhANBaOt8MRNTybrax2lAZkMnYPNhRzAM1XgHanUqrGxTvPWFvnezWlUnburnGuovqAb/oRWGopy7i/zkF25p2nY3VnSXlt0rFytR22q6+oPP7C7e4aLuIw2OqtRmxKJt1GuIBDRsoHrqBG0TUEGEa08ooZNFURH+CsE2R1+mszQ7WO+5E2LjlK52GG4H/HSn+7w7WM+l5K803nsT7mXexnY8Sup36VdbKs4CGdN8B9MTJYclsvRfQAAAABJRU5ErkJggg==", "win": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADnklEQVR4nO2aTWgTQRSAZ8YF/1BRIiEJFitK8SAWpF56kga8WOrJgxSCIF60gkgOCkWkBw8iQqMI3gq1h54qilBp8ORFEfQkRbFSSUJpULQH9dLI2zrr7HR2d37TIPvBkt3Mm8l8fbOzO7tFKCUlJSUlJSUlxRCMLDHQN9SKK6++fmztt2TAtmRO7m3Exs4u59oqiU2EkmSSJF0KYh0pXSGRoCs5YkPq8P5MYl1RDLSVdG7GUTsz0oKN3wewiRTt7PvPTak2aHyxtOp/Vm5+NcpcjRGhFKYrWDpjvBR0EDYQkpUCIJZKASM39ljJnAisIxUnU757K3R8+8q10DGVARbfffE/u47u8z9PXdqsnLkakzWaLeVzDFCRivouiqf3fitnrvBXhpVKFFOZAeME2DJ6XtmkwEkBnmmjH5Z+KMUdyu5k5LaHhqZNsG62aEcfTt1X+sELZy8GghQqZzpLWsmYqhBfj51UXAxPIhMkcwE2xfZvEJ1KKjNdQPcxVBwe9zftNiTuOIzEKGxHE2P7S8g2NYGQ8TkGQnOTl4N9gB53AkS1Ah1CrATs60jpDscCd91ych2TRSS+lum1tdnsMtwzyrdXmK5gGIoiKWUx+Av/fPU9ON56fBfSAdoYHJ9YJwuiKmu9QoSU8eQRRX10xt+iEEkB8J2txSdRCYaLKmSJbiJAaPfgiWCfR2YWtbGEIcgB3568iC2Pm2hszaxEdanCr6948mOnhfvtxtOpROWipmtZoZWP88H+joM9yCYkrhDu4OOWJUnZSwJk6EaRvZNxkjH6XBCmZlYuKoNsDFyr2LsWETZmRc+k8qOVI6HjsmRcBjWFcvDdgdV5hPqGWqZyRLVCeeY5mns54W88veenEr/L/JJ/qmWChzYA0R/FNsS0gbfVO5EZ4rMFsc0tGSdLGKtiVIqX042FTH4iPW4njyo0rvD4jXa4d+BqKFNRIpA1l0PSiyukcjIzH+VZbptWR2wPTy8pgB0W/s3pwpugrLHp38u8KBqL9ch2i/2lFmQNpGy/TvJMKue68qHj+vDoupjW9QcoPzkW2YYLKWMxOJ9khiEfRx+0ddwbTYSQP22rnFvncBYt1RdCF2qXYp5qBeiMaCHIdzyb7+aOUVshqhVAis+WDtCG7Zd9zlfQnQDZiGy1I2tYtYKoI+zyg18oxpUBriYQT7UC3xGRKI2JK+v4fzlqckOTncaTyl1C0H8KNm2AH25JQ7VdQ/EPR3bKgdv6d9EAAAAASUVORK5CYII=", "sad": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA6CAYAAAD7h6qmAAADEUlEQVR4nO1azYsTMRRP4oCfKEiltOCiBw8exL3oP7BFL4Kel4II4sUPFOlBQUQ87KGIsCqCeBHWPSuIoGyPXhSxnjx4qKzYslgE9aAiupKxGZJ0Jpl8vNmh5Adlmsl7yfv1fSSbLEIBAQEBAQEBAQGOwMgTZg4cXVX1d1499jZXHmBfZA7vGChln32uFUoSuxDSkdGRhCSIbUjZEkojCEWO+CC1d1dFq5smQ8fS5aYtsAspZuy7D8NcYzD5xvG/8fPWtS9gnsM2pEwJ8Th7dbvQhiKHbUipCLVuzgnt9oVLmcSW336Mn1P7d8bPI2fWeyNHTBVMSGW9y8KT27+85RzxVQFVBPg+FnrQiFwHeL/yzUhuT3UrR27zWM75Arb1FjP03uIdowlPzZ5OCDIwcj4LSWSraEpI1uOLCkR4kjxCeRZgV/ieg9goyYWi0ZzX6sgyJtWy8OLRGBm7tHBOK0tlTOTXjFijOW9sIJO30QUPxdYohFwMY7qQ4UhsFc+/2YLKDGIiTH/hHy+/xp+535+sJ2Vj0A+U1wiaUEQmwnRR1f3CcllPy8WNB7cJY5Zyr8gjrdoVUQG97RV95UWWt9Zsr9geGWRLECr8chcPuoNX/VliY6BKRzcfuMfYuSANVd7QLA/KZHh9KEQuyg+/7xParZxyFWR+CAROrPXoeUJgeuai0Dd9chF178+OvZOx9OJB8r197BCCAEETCuI6QLdzI9NDsrdk2dIS644MzWOwiawPYFVn2iJNc0wFOe90ROQc83UiHKk64wmkA8ysysfwtLbJyAD+3iyZs4iq2OEmik9pe6+TvsE60ag0DJb7Y+9qf8QogLhKilyUa1N1od1vXhmTWb18F9UXrosve3ALsxdicj5lheFY3klrXWluNBFCaLihYpRbJ3AVrfR7Sbvy8//uA+pGE9soUXIysWp9t2C4rk2JQd5BEx+kbEDHgLqmpQhbKp/eKsJr2FQhzRD+TEN1mJN2xg+VZ5GpgmxIGlEmo+or/b8cDaXQ5Kudrh8SBE0osOsAcrjpQrWoUPwHX1GAoJGbuWIAAAAASUVORK5CYII="}; // 由 make_sprite.py 產生的角色圖
 const ASSIST={net:true,reach:14,push:130,back:90}; // 幫玩家：殺球自動過網、接球範圍加大、回球往前帶
-const FOE={speed:230,err:90,smash:.3}; // 東翰的強度：跑速、失誤幅度、殺球機率
+// 對手：speed 跑速、err 失誤幅度（越大越常失誤）、smash 殺球機率
+const RIVALS=[
+  {name:'東翰',kind:'swan',level:'難度 ★',speed:230,err:90,smash:.3},
+  {name:'崇峻',kind:'leopard',level:'難度 ★★★',speed:288,err:56,smash:.5}
+];
+let FOE=RIVALS[0];
 const $=s=>document.querySelector(s),cv=$('#stage'),main=cv.getContext('2d');let c=main;
 const W=960,H=540,G=468,NX=480,NT=300,NW=10,BR=38,PR=50,INK='#43354f';
 let mode='title',two=false,losses=0,time=0,shake=0,freeze=0,banner='',serve=0,lit=true,bits=[],trail=[],paused=false;
@@ -183,13 +196,15 @@ function step(dt,A){
     if(P[w].score>=CONFIG.winScore){finish(w)}
     else{mode='point';freeze=1.2;say((w?rival():CONFIG.name)+' 得分',1.1);w&&!two?beep(330,.3,'triangle',.14,200):[523,659,784].forEach((f,n)=>beep(f,.14,'triangle',.14,f,n*.08))}}
 }
-const rival=()=>two?'挑戰者':CONFIG.rival;
+const rival=()=>two?'挑戰者':FOE.name;
 function puff(x,y,n,cols){for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.5)*420,vy:-Math.random()*380,g:800,l:.8,c:cols[i%cols.length],s:4+Math.random()*6,a:Math.random()*6})}
 
 /* 流程 */
 function start(t){wake();two=t;P=[mk(210,1),mk(750,-1)];serve=0;bits=[];sayT=0;mode='play';lit=true;paused=false;$('#title').hidden=$('#end').hidden=true;$('#pause').hidden=false;$('#pause').textContent='暫停';$('#pad').classList.add('live');keys={};newServe();document.activeElement.blur()}
 function finish(w){
-  if(!two)result=P[0].score+':'+P[1].score;
+  if(!two){ // 每個對手只留最好的一場；東翰記 5:3，崇峻記 05:03
+    const k=RIVALS.indexOf(FOE),[a,b]=P.map(p=>p.score);result=[a,b].map(n=>String(n).padStart(k+1,'0')).join(':');
+    if(!best[k]||a-b>best[k].d)best[k]={d:a-b,t:result}}
   mode='over';$('#pause').hidden=true;$('#pad').classList.remove('live');sayT=0;
   setTimeout(()=>{ if(mode!=='over')return;$('#end').hidden=false;$('#msg').hidden=true;$('#write').hidden=!w;$('#end .openwall').hidden=true;
     if(w&&!two){losses++;mode='lose';$('#act').textContent='再挑戰一次';beep(392,.5,'triangle',.14,196)}
@@ -207,12 +222,17 @@ $('#mute').onclick=e=>{muted=!muted;e.target.textContent='聲音：'+(muted?'關
 function setPause(v){if($('#pause').hidden)return;paused=v;$('#pause').textContent=v?'繼續':'暫停';$('#pause').blur()}
 $('#pause').onclick=()=>setPause(!paused);
 document.addEventListener('visibilitychange',()=>document.hidden&&setPause(true));
-$('#how').innerHTML=`你是 ${CONFIG.name}，對手是 ${CONFIG.rival}<br>先拿 ${CONFIG.winScore} 分就能吹蠟燭<br>跳起來按「殺球」<br>集滿三顆星，殺球會變強`;
+$('#how').innerHTML=`你是 ${CONFIG.name}，先拿 ${CONFIG.winScore} 分就能吹蠟燭<br>跳起來按「殺球」，集滿三顆星會變強`;
+/* 選對手 */
+function pick(v){if(FOE!==v){FOE=v;losses=0}document.querySelectorAll('#rivals button').forEach((b,i)=>b.setAttribute('aria-pressed',RIVALS[i]===v))}
+function rivalCards(){if(!S)sprites();$('#rivals').replaceChildren(...RIVALS.map(v=>{const b=document.createElement('button'),k=document.createElement('canvas'),t=document.createElement('span'),n=document.createElement('b'),l=document.createElement('small'),im=S.foe[v.kind].stand.k;
+  k.width=im.width;k.height=im.height;k.getContext('2d').drawImage(im,0,0);n.textContent=v.name;l.textContent=v.level;t.append(n,l);b.append(k,t);b.onclick=()=>pick(v);return b}));pick(FOE)}
 
 /* 祝福留言 */
 const DEMO=!CONFIG.wishURL;let wishes=[],loaded=false,slide=0,result='';
-// 比分文字：沒比賽（或格式不對）就回傳空白
-function scoreText(s){const m=/^(\d{1,2}):(\d{1,2})$/.exec(s||'');return m?`${m[1]}：${m[2]} ${+m[1]>+m[2]?'贏了':'輸給'}${CONFIG.rival}`:''}
+const best=[]; // 這次打開遊戲後，對每個對手的最好成績
+// 比分文字：一個對手一行；沒比賽（或格式不對）就是空的
+function scoreLines(s){return(s||'').split(' ').map(q=>/^(\d{1,2}):(\d{1,2})$/.exec(q)).filter(Boolean).map(m=>`${+m[1]}：${+m[2]} ${+m[1]>+m[2]?'贏了':'輸給'}${RIVALS[m[1].length-1].name}`)}
 const localWishes=()=>{try{return JSON.parse(localStorage.getItem('bv-wishes'))||[]}catch(e){return[]}};
 async function call(opt={}){const a=new AbortController(),t=setTimeout(()=>a.abort(),15000);
   try{const q=await fetch(CONFIG.wishURL,{...opt,signal:a.signal}),d=await q.json();if(!d.ok)throw Error(d.error);return d}finally{clearTimeout(t)}}
@@ -221,7 +241,7 @@ loadWishes().catch(()=>{});
 function showWishes(){clearInterval(slide);loadWishes().catch(()=>{});let n=-1;
   const next=()=>{if(mode!=='cake'||lit){clearInterval(slide);return}const w=wishes[n];$('#msg').textContent=w?`${w.text}\n${w.name} 敬上`:CONFIG.message;n=n+1<wishes.length?n+1:-1};
   next();slide=setInterval(next,4000)}
-function li(t,name,score){const e=document.createElement('li');if(name){const b=document.createElement('b');b.textContent=name;e.append(b)}e.append(t);const st=scoreText(score);if(st){const m=document.createElement('small');m.textContent=st;e.append(m)}return e}
+function li(t,name,score){const e=document.createElement('li');if(name){const b=document.createElement('b');b.textContent=name;e.append(b)}e.append(t);for(const st of scoreLines(score)){const m=document.createElement('small');m.textContent=st;e.append(m)}return e}
 function paint(fail){const l=$('#list');l.replaceChildren(...(wishes.length?[...wishes].reverse().map(w=>li(w.text,w.name,w.score)):[li(fail?'祝福暫時讀不到，請確認網路後再打開一次。':loaded?'還沒有祝福。玩一場，留下第一則吧！':'讀取中…')]))}
 document.querySelectorAll('.openwall').forEach(b=>b.onclick=()=>{$('#wall').hidden=false;$('#tools').hidden=true;paint();loadWishes().then(()=>paint(),()=>paint(true))});
 $('#closeWall').onclick=()=>{$('#wall').hidden=true;$('#tools').hidden=false};
@@ -230,11 +250,11 @@ let sent=false;
 $('#write').onclick=$('#write2').onclick=()=>{sent=false;$('#wall').hidden=true;$('#form').hidden=false;$('#tools').hidden=true;$('#send').hidden=false;$('#cancel').textContent='返回';$('#note').textContent=DEMO?'試玩模式：祝福只會存在這支裝置':''};
 $('#cancel').onclick=()=>{$('#form').hidden=true;$('#tools').hidden=false;document.activeElement.blur()};
 $('#form').onsubmit=async e=>{e.preventDefault();if(sent||$('#send').disabled)return;
-  const w={name:$('#wn').value.replace(/\s+/g,' ').trim(),text:$('#wt').value.replace(/\s+/g,' ').trim(),score:result};
+  const w={name:$('#wn').value.replace(/\s+/g,' ').trim(),text:$('#wt').value.replace(/\s+/g,' ').trim(),score:result,scores:best.filter(Boolean).map(q=>q.t).join(' ')},shown={name:w.name,text:w.text,score:w.scores};
   if(!w.name||!w.text){$('#note').textContent='名字和祝福都要寫喔';return}
   $('#send').disabled=true;$('#note').textContent='送出中…';
-  try{if(DEMO)localStorage.setItem('bv-wishes',JSON.stringify([...localWishes(),w]));else await call({method:'POST',body:JSON.stringify(w)});
-    wishes=[...wishes,w];sent=true;$('#wt').value='';$('#note').textContent='祝福送到了，謝謝你！';$('#send').hidden=true;$('#cancel').textContent='完成'}
+  try{if(DEMO)localStorage.setItem('bv-wishes',JSON.stringify([...localWishes(),shown]));else await call({method:'POST',body:JSON.stringify(w)});
+    wishes=[...wishes,shown];sent=true;$('#wt').value='';$('#note').textContent='祝福送到了，謝謝你！';$('#send').hidden=true;$('#cancel').textContent='完成'}
   catch(err){$('#note').textContent=err.message==='full'?'祝福牆已經滿了！':'沒有收到送出成功的回覆。先到祝福牆看看有沒有出現，沒有再送一次。'}
   $('#send').disabled=false};
 
@@ -298,6 +318,27 @@ function swan(p){ // 白天鵝，面向左邊：細長脖子、小頭、收窄�
   c.strokeStyle='#cfd8e3';c.lineWidth=3.5;c.beginPath();if(up){c.moveTo(12,-44);c.lineTo(32,-72);c.moveTo(20,-40);c.lineTo(38,-58)}else{c.moveTo(8,-34);c.lineTo(32,-36);c.moveTo(12,-29);c.lineTo(26,-31)}c.stroke();
   c.restore();
 }
+function leopard(p){ // 豹，坐姿，面向左邊
+  const up=p.fly||p.mood>0,sad=p.mood<0,FUR='#f0b357',CR='#fff8ea',SP='#7a4038';c.save();c.translate(p.x,p.y);c.lineCap=c.lineJoin='round';
+  const tail=()=>{c.beginPath();c.moveTo(28,-12);if(sad)c.bezierCurveTo(44,-6,50,-8,58,-6);else c.bezierCurveTo(60,-10,58,-42,44,-60);c.stroke()};
+  c.strokeStyle=INK;c.lineWidth=14;tail();c.strokeStyle=FUR;c.lineWidth=8;tail();
+  c.fillStyle=SP;if(sad)c.fillRect(52,-10,8,8);else{c.fillRect(40,-64,8,10);c.fillRect(50,-42,6,4);c.fillRect(48,-26,6,4)}
+  shape(FUR,()=>{c.beginPath();c.moveTo(-18,-3);c.bezierCurveTo(-28,-30,-22,-58,-2,-58);c.bezierCurveTo(22,-58,38,-34,38,-14);c.bezierCurveTo(38,-4,32,-3,22,-3);c.closePath()},3.5);
+  c.fillStyle=SP;for(const[x,y,w,h]of[[12,-48,6,4],[22,-38,6,6],[12,-34,4,4],[28,-24,6,4],[18,-22,6,6],[26,-12,4,4]])c.fillRect(x,y,w,h);
+  shape(CR,el(-8,-36,9,14),0);
+  // 前腳：平常撐地，跳起或得分時舉一隻手
+  const paw=(x,y,w,h)=>shape(FUR,()=>{c.beginPath();c.roundRect(x,y,w,h,5)},3);
+  paw(-4,-26,13,24);if(up){const a=()=>{c.beginPath();c.moveTo(-18,-42);c.lineTo(-44,-60);c.stroke()};c.strokeStyle=INK;c.lineWidth=17;a();c.strokeStyle=FUR;c.lineWidth=10;a();shape(CR,el(-46,-61,5,5),0)}else paw(-21,-26,13,24);
+  // 頭
+  for(const x of[-31,13]){const y=sad?-88:-94;shape(FUR,el(x,y,9,9));shape(SP,el(x,y+1,4,4),0)}
+  shape(FUR,el(-9,-76,30,23),3.5);
+  c.fillStyle=SP;for(const[x,y,w,h]of[[-12,-96,4,6],[-22,-92,4,4],[0,-92,4,4],[12,-80,6,4],[10,-70,4,4],[-36,-78,4,4]])c.fillRect(x,y,w,h);
+  shape(CR,el(-15,-66,14,9),0);c.fillStyle=INK;c.fillRect(-20,-74,8,4);c.fillRect(-18,-70,4,4);
+  c.strokeStyle=c.fillStyle=INK;c.lineWidth=3;c.beginPath();
+  if(sad){c.arc(-16,-60,5,Math.PI+.3,-.3)}else if(up){c.arc(-16,-66,6,0,Math.PI);c.closePath();c.fill()}else{c.moveTo(-24,-65);c.quadraticCurveTo(-19,-60,-16,-66);c.quadraticCurveTo(-12,-60,-7,-65)}c.stroke();
+  for(const x of[-28,0]){c.beginPath();if(p.mood>0)c.arc(x,-78,5,Math.PI,0);else if(sad){c.moveTo(x-5,-83);c.lineTo(x+4,-76);c.moveTo(x+4,-83);c.lineTo(x-5,-76)}else{c.fillRect(x-2,-82,6,8);const q=x<-10?1:-1;c.moveTo(x-5,-87-q*2);c.lineTo(x+6,-87+q*2)}c.stroke()}
+  c.restore();
+}
 function cake(){
   const x=480,y=350;
   shape('#fff',el(x,y,175,20));
@@ -308,7 +349,7 @@ function cake(){
 }
 function hat(){c.translate(30,50);shape('#6fa8c9',()=>{c.beginPath();c.moveTo(-20,2);c.lineTo(0,-38);c.lineTo(20,2);c.quadraticCurveTo(0,10,-20,2)});shape('#f7c948',el(0,-40,6,6),2.5)}
 /* 像素化：縮成一半解析度，再把每一格對到最接近的色票 */
-const PX=2,PAL=['#43354f','#fff8ea','#ffffff','#e5566d','#f7c948','#ffe58a','#f59a3c','#bfe0dc','#fff3d6','#e9f5f0','#9ccab4','#7fb69a','#7fb685','#e9c08c','#d8a86f','#b9d08b','#dbe6c2','#e2ae72','#7a4038','#fde3e6','#6fa8c9','#9a93a0','#cfd8e3','#f6a3ae'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+const PX=2,PAL=['#43354f','#fff8ea','#ffffff','#e5566d','#f7c948','#ffe58a','#f59a3c','#bfe0dc','#fff3d6','#e9f5f0','#9ccab4','#7fb69a','#7fb685','#e9c08c','#d8a86f','#b9d08b','#dbe6c2','#e2ae72','#7a4038','#fde3e6','#6fa8c9','#9a93a0','#cfd8e3','#f6a3ae','#f0b357'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 function pix(x,y,w,h,fn){
   const k=document.createElement('canvas');k.width=Math.ceil(w/PX);k.height=Math.ceil(h/PX);const g=k.getContext('2d',{willReadFrequently:true}),old=c;
   g.scale(1/PX,1/PX);g.translate(-x,-y);c=g;fn();c=old;
@@ -322,9 +363,9 @@ const put=(s,x=0,y=0)=>c.drawImage(s.k,s.x+x,s.y+y,s.w,s.h);
 let bg=null,S=null;
 function sprites(){
   const at=(t,f)=>{const o=time,l=lit,b=B;time=t;B={x:60,y:300};const v=f();time=o;lit=l;B=b;return v};
-  const foe=o=>at(0,()=>pix(-4,G-112,128,116,()=>swan({x:60,y:G,mood:0,...o})));
+  const foe=(d,o)=>at(0,()=>pix(-4,G-112,128,116,()=>d({x:60,y:G,mood:0,...o}))),set=d=>({stand:foe(d,{}),jump:foe(d,{fly:1}),win:foe(d,{mood:1}),sad:foe(d,{mood:-1})});
   const cak=(l,t)=>at(t,()=>{lit=l;return pix(290,150,380,226,cake)});
-  S={foe:{stand:foe({}),jump:foe({fly:1}),win:foe({mood:1}),sad:foe({mood:-1})},candle:[0,.17].map(t=>at(t,()=>pix(450,250,60,222,candle))),
+  S={foe:{swan:set(swan),leopard:set(leopard)},candle:[0,.17].map(t=>at(t,()=>pix(450,250,60,222,candle))),
     cake:[[0,.17].map(t=>cak(true,t)),[0,.5].map(t=>cak(false,t))],hat:pix(0,0,60,64,hat),
     star:['#f7c948','#ffffff','#e5566d'].map(q=>pix(-16,-16,32,32,()=>star(0,0,12,q)))};
 }
@@ -333,7 +374,7 @@ function actor(p,n){
   const st=p.mood>0?'win':p.mood<0?'sad':p.y<G-10?'jump':'stand',walk=p.y>=G&&p.vx&&Math.sin(time*22)>0?PX*2:0,q=p.sq*.12,X=Math.round(p.x/PX)*PX,Y=Math.round((p.y-walk)/PX)*PX;
   const w=Math.round((46-(G-p.y)*.12)/PX)*PX;c.fillStyle='#cfa269';c.fillRect(X-w,G+4,2*w,4);c.fillRect(X-w+8,G+8,2*w-16,2);
   c.save();c.translate(X,Y);c.scale(1+q,1-q);
-  if(n){const s=S.foe[st];c.drawImage(s.k,-64,-112,s.w,s.h)}
+  if(n){const s=S.foe[FOE.kind][st];c.drawImage(s.k,-64,-112,s.w,s.h)}
   else c.drawImage(bika[st],-44,-114,108,116);
   c.restore();
 }
@@ -373,8 +414,8 @@ function frame(t){
   draw();requestAnimationFrame(frame);
 }
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d)}
-addEventListener('resize',size);size();
-try{document.fonts.load('40px Cubic11','生日快樂得分願望殺球暫停中贏了來許吧差一點對手已經開始軟挑戰者'+CONFIG.name+CONFIG.rival)}catch(e){}
+addEventListener('resize',size);size();rivalCards();
+try{document.fonts.load('40px Cubic11','生日快樂得分願望殺球暫停中贏了來許吧差一點對手已經開始軟挑戰者'+CONFIG.name+RIVALS.map(v=>v.name).join(''))}catch(e){}
 requestAnimationFrame(frame);
 </script>
 </body>
